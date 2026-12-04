@@ -326,6 +326,14 @@ define Device/elecom_wrc-1167fs
 endef
 TARGET_DEVICES += elecom_wrc-1167fs
 
+define Device/fenvi_wd204a
+  IMAGE_SIZE := 7872k
+  DEVICE_VENDOR := Fenvi
+  DEVICE_MODEL := WD204A
+  DEVICE_PACKAGES := kmod-mt76x2 kmod-usb2 kmod-usb-ohci
+endef
+TARGET_DEVICES += fenvi_wd204a
+
 define Device/glinet_gl-mt300n-v2
   IMAGE_SIZE := 16064k
   DEVICE_VENDOR := GL.iNet
