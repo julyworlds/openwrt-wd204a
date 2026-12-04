@@ -22,17 +22,19 @@ rm -rf "$ib" "$out"
 mkdir -p "$ib" "$out"
 tar --zstd -xf "$archive" -C "$ib" --strip-components=1
 
-list() { grep -v '^\s*$' "$@" | tr '\n' ' '; }
+# -h: without it grep puts the file name in front of every package
+list() { grep -hv '^\s*$' "$@" | tr '\n' ' '; }
 
+# A failed image does not stop the other one: both end up in sizes.txt.
 for variant in $variants; do
 	make -C "$ib" image PROFILE=fenvi_wd204a \
 		EXTRA_IMAGE_NAME="$variant" BIN_DIR="$out" \
 		PACKAGES="$(list "$here/packages.common" "$here/packages.$variant")" \
-		2>&1 | tee "$ib/$variant.log"
+		2>&1 | tee "$ib/$variant.log" || true
 done
 
 # The ImageBuilder leaves out an image larger than the firmware partition
-# with only a warning: report it and fail.
+# with only a warning: report it, and any other failure, and fail.
 limit=$(sed -n 's/^  IMAGE_SIZE := \([0-9]*\)k$/\1/p' \
 	<(sed -n '/^define Device\/fenvi_wd204a$/,/^endef$/p' target/linux/ramips/image/mt76x8.mk))
 status=0
@@ -45,9 +47,12 @@ status=0
 			size=$(( $(stat -c%s "$img") / 1024 ))
 			echo "| $variant | ${size}k | $(( limit - size ))k |"
 		else
-			echo "| $variant | too big: $(grep -ho 'too big.*' "$ib/$variant.log" | head -1) | - |"
+			why=$(grep -ho 'too big.*' "$ib/$variant.log" | head -1 || true)
+			[ -n "$why" ] || why="failed, see the log above"
+			echo "| $variant | $why | - |"
 			status=1
 		fi
 	done
-} | tee "$out/sizes.txt"
+} > "$out/sizes.txt"
+cat "$out/sizes.txt"
 exit $status
