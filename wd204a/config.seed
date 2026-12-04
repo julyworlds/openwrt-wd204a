@@ -1,0 +1,33 @@
+CONFIG_TARGET_ramips=y
+CONFIG_TARGET_ramips_mt76x8=y
+CONFIG_TARGET_ramips_mt76x8_DEVICE_fenvi_wd204a=y
+
+# Extender: no PPP and no IPv6 userspace. The kernel keeps IPv6: OpenWrt
+# always sets CONFIG_IPV6 (832e7b8172) and the inet tables of firewall4
+# need it (NF_TABLES_INET depends on IPV6).
+# CONFIG_PACKAGE_odhcp6c is not set
+# CONFIG_PACKAGE_odhcpd-ipv6only is not set
+# CONFIG_PACKAGE_ppp is not set
+# CONFIG_PACKAGE_ppp-mod-pppoe is not set
+
+# The images are made by the ImageBuilder (wd204a/build.sh), one per
+# package list: it needs every package of both lists, offline.
+CONFIG_IB=y
+CONFIG_IB_STANDALONE=y
+
+# Minimal LuCI, part of both images (wd204a/packages.common)
+CONFIG_PACKAGE_luci-mod-admin-full=y
+CONFIG_PACKAGE_luci-app-firewall=y
+CONFIG_PACKAGE_luci-theme-bootstrap=y
+CONFIG_PACKAGE_uhttpd=y
+CONFIG_PACKAGE_uhttpd-mod-ubus=y
+
+# Image "openvpn" (wd204a/packages.openvpn)
+CONFIG_PACKAGE_openvpn-mbedtls=m
+CONFIG_PACKAGE_luci-proto-openvpn=m
+
+# Image "easymesh" (wd204a/packages.easymesh): the full wpad, which prplMesh
+# needs for steering (802.11k/v) and multi-AP, instead of wpad-basic
+CONFIG_PACKAGE_wpad-mbedtls=m
+CONFIG_PACKAGE_prplmesh-agent=m
+CONFIG_PACKAGE_luci-app-prplmesh=m

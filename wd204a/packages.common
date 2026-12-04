@@ -1,0 +1,9 @@
+-ppp
+-ppp-mod-pppoe
+-odhcp6c
+-odhcpd-ipv6only
+luci-mod-admin-full
+luci-app-firewall
+luci-theme-bootstrap
+uhttpd
+uhttpd-mod-ubus
